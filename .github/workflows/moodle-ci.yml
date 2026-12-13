@@ -19,7 +19,7 @@ jobs:
           POSTGRES_HOST_AUTH_METHOD: trust
         ports:
           - 5432:5432
-        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+        options: --health-cmd="pg_isready -U postgres -d postgres" --health-interval 10s --health-timeout 5s --health-retries 5
     strategy:
       fail-fast: false
       matrix:
@@ -42,8 +42,7 @@ jobs:
         run: |
           /tmp/ci/bin/moodle-plugin-ci add-plugin --branch v1.4.8 trampgeek/moodle-qbehaviour_adaptive_adapted_for_coderunner
           /tmp/ci/bin/moodle-plugin-ci add-plugin --branch v5.10.6 trampgeek/moodle-qtype_coderunner
-          /tmp/ci/bin/moodle-plugin-ci install --plugin ./plugin --db-host=127.0.0.1 --db-user=postgres --db-pass="" --no-init
-          /tmp/ci/bin/moodle-plugin-ci phpunit --build-config
+          /tmp/ci/bin/moodle-plugin-ci install --plugin ./plugin --db-host=127.0.0.1 --db-user=postgres --db-pass=""
       - name: Run checks
         run: |
           /tmp/ci/bin/moodle-plugin-ci phplint
@@ -61,7 +60,7 @@ jobs:
       mariadb:
         image: mariadb:11.4
         env:
-          MARIADB_ALLOW_EMPTY_PASSWORD: 'yes'
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: 'yes'
           MARIADB_CHARACTER_SET_SERVER: utf8mb4
           MARIADB_COLLATION_SERVER: utf8mb4_unicode_ci
         ports:
@@ -89,8 +88,7 @@ jobs:
         run: |
           /tmp/ci/bin/moodle-plugin-ci add-plugin --branch v1.4.8 trampgeek/moodle-qbehaviour_adaptive_adapted_for_coderunner
           /tmp/ci/bin/moodle-plugin-ci add-plugin --branch v5.10.6 trampgeek/moodle-qtype_coderunner
-          /tmp/ci/bin/moodle-plugin-ci install --plugin ./plugin --db-host=127.0.0.1 --db-user=root --db-pass="" --no-init
-          /tmp/ci/bin/moodle-plugin-ci phpunit --build-config
+          /tmp/ci/bin/moodle-plugin-ci install --plugin ./plugin --db-host=127.0.0.1 --db-user=root --db-pass=""
       - name: Run PHPUnit
         run: /tmp/ci/bin/moodle-plugin-ci phpunit
 
@@ -123,7 +121,6 @@ jobs:
         run: |
           /tmp/ci/bin/moodle-plugin-ci add-plugin --branch v1.4.8 trampgeek/moodle-qbehaviour_adaptive_adapted_for_coderunner
           /tmp/ci/bin/moodle-plugin-ci add-plugin --branch v5.10.6 trampgeek/moodle-qtype_coderunner
-          /tmp/ci/bin/moodle-plugin-ci install --plugin ./plugin --db-host=127.0.0.1 --db-user=root --db-pass="" --no-init
-          /tmp/ci/bin/moodle-plugin-ci phpunit --build-config
+          /tmp/ci/bin/moodle-plugin-ci install --plugin ./plugin --db-host=127.0.0.1 --db-user=root --db-pass=""
       - name: Run PHPUnit
         run: /tmp/ci/bin/moodle-plugin-ci phpunit
