@@ -5,7 +5,7 @@ I/O Example Builder helps students understand programming problems by designing 
 ## How the MVP works
 
 1. The student enters an input and expected output and explains which requirement or constraint the example tests.
-2. If AI helped prepare the example, the student identifies the tool and uploads the relevant conversation as a UTF-8 `.txt` or `.md` file. Authorised teachers can review the declaration and file.
+2. If AI helped prepare the example, the student identifies the tool and uses the Moodle file picker to attach the relevant conversation as a UTF-8 `.txt` or `.md` file. Students can replace or remove the file before checking the example. Authorised teachers can review the declaration and conversation text.
 3. The builder checks for a duplicate input and uses the teacher’s reference solution to check the student’s prediction. Students can choose to publish matching examples.
 4. The class library shows one entry per normalised input for each quiz question. Teachers can choose whether classmates see the expected output.
 
@@ -20,7 +20,7 @@ I/O Example Builder helps students understand programming problems by designing 
 
 ## Install and configure
 
-1. Install **CodeRunner** (`qtype_coderunner` and `qbehaviour_adaptive_adapted_for_coderunner`), then install `local_io_example_builder` in `public/local/io_example_builder` and `quizaccess_io_example_builder` in `public/mod/quiz/accessrule/io_example_builder`. Complete installation via **Site administration → Notifications** (or `php admin/cli/upgrade.php`).
+1. Install [CodeRunner 5.10.6](https://github.com/trampgeek/moodle-qtype_coderunner/tree/v5.10.6) or newer and its required adaptive behaviour plugin (`qbehaviour_adaptive_adapted_for_coderunner`). Then install `local_io_example_builder` in `public/local/io_example_builder` and `quizaccess_io_example_builder` in `public/mod/quiz/accessrule/io_example_builder`. Complete installation via **Site administration → Notifications** (or `php admin/cli/upgrade.php`).
 2. Provision a **dedicated, isolated Jobe server** behind an HTTPS reverse proxy on a separate hostname from your CodeRunner grading Jobe pool.
 3. In **Site administration → Plugins → Local plugins → I/O Example Builder**:
    - Set **Dedicated Jobe HTTPS origin** (`executionhost`) to `https://your-builder-jobe.example.edu` (origin only, no `/jobe/...` path).
@@ -41,7 +41,7 @@ https://builder-jobe.example.edu {
 }
 ```
 
-- **Docker demo for reviewers / local evaluation:** A pre-wired Docker Compose environment (Moodle 5.3 LTS + CodeRunner + Caddy TLS + isolated `builder-jobe` + separate `grading-jobe` + seeded demo quiz) is available at <https://github.com/thinhnq-ibl/demo-moodle-jobe/tree/mvp>.
+- The [Docker Compose demo](https://github.com/thinhnq-ibl/demo-moodle-jobe/tree/mvp) includes Moodle 5.3 LTS, CodeRunner, Caddy TLS, separate Jobe servers and a practice quiz. Its default setup uses I/O Example Builder 1.0.0. To test 1.0.1 in that environment, install the 1.0.1 package for `local_io_example_builder` and keep Quiz Integration at 1.0.0.
 - Ensure your Moodle host trusts the TLS certificate (public ACME/CA or institutional root CA installed in the system trust store).
 - Keep Moodle's `curlsecurityblockedhosts` active; if an internal reverse proxy address must be authorised by institutional policy, allow only that specific IP/subnet rather than disabling SSRF protections.
 - For multi-node Moodle deployments, configure a shared Moodle lock backend (`$CFG->lock_factory`, e.g. Redis or database) and shared MUC application cache so slot limits and the 3-failure circuit breaker apply across all web nodes.
@@ -49,7 +49,7 @@ https://builder-jobe.example.edu {
 ## Project information
 
 - **Component:** `local_io_example_builder`
-- **Release:** `1.0.0` (`2026121206`, `MATURITY_BETA`)
+- **Release:** `1.0.1` (`2026121300`, `MATURITY_BETA`)
 - **Bug tracker & support:** <https://github.com/thinhnq-ibl/moodle-local_io_example_builder/issues>
 - **Documentation & notes:** [RELEASE.md](RELEASE.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), [CHANGES.md](CHANGES.md)
 - **License:** [GNU GPL v3 or later](COPYING)
