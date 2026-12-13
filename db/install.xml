@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="local/io_example_builder/db" VERSION="20261212" COMMENT="XMLDB file for local_io_example_builder"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
+>
+  <TABLES>
+    <TABLE NAME="local_io_example_builder_quiz_settings" COMMENT="Per-quiz configuration for I/O Example Builder">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="quiz_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="enabled" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="show_oracle_output" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+        <FIELD NAME="show_shared_output" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="max_runs_per_minute" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="10" SEQUENCE="false"/>
+        <FIELD NAME="max_input_bytes" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="8192" SEQUENCE="false"/>
+        <FIELD NAME="updated_by" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="uq_quiz" TYPE="unique" FIELDS="quiz_id"/>
+      </KEYS>
+    </TABLE>
+
+    <TABLE NAME="local_io_example_builder_policies" COMMENT="Per-question execution and normalization policies">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="quiz_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="question_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="input_mode" TYPE="char" LENGTH="16" NOTNULL="true" DEFAULT="disabled" SEQUENCE="false"/>
+        <FIELD NAME="normalization_mode" TYPE="char" LENGTH="16" NOTNULL="true" DEFAULT="trim" SEQUENCE="false"/>
+        <FIELD NAME="updated_by" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="uq_quiz_question" TYPE="unique" FIELDS="quiz_id, question_id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="idx_policy_quiz" UNIQUE="false" FIELDS="quiz_id"/>
+      </INDEXES>
+    </TABLE>
+
+    <TABLE NAME="local_io_example_builder_runs" COMMENT="Private example checks executed against the reference solution">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="course_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="quiz_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="question_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="user_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="input_raw" TYPE="text" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="input_normalized" TYPE="text" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="input_fingerprint" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="input_raw_hash" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="predicted_output" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="oracle_output" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="oracle_outcome" TYPE="char" LENGTH="32" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="purpose" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="ai_tool" TYPE="char" LENGTH="16" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="ai_other" TYPE="char" LENGTH="120" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="ai_session" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="question_version" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="oracle_version_hash" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="execution_version" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="idx_runs_owner" UNIQUE="false" FIELDS="course_id, quiz_id, question_id, user_id, timecreated"/>
+        <INDEX NAME="idx_runs_fingerprint" UNIQUE="false" FIELDS="course_id, quiz_id, question_id, input_fingerprint"/>
+        <INDEX NAME="idx_runs_user_window" UNIQUE="false" FIELDS="user_id, timecreated"/>
+        <INDEX NAME="idx_runs_quiz_cache" UNIQUE="false" FIELDS="course_id, quiz_id, question_id, input_raw_hash, oracle_version_hash"/>
+      </INDEXES>
+    </TABLE>
+
+    <TABLE NAME="local_io_example_builder_contributions" COMMENT="Published examples submitted to the shared library">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="run_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="course_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="quiz_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="question_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="user_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="input_normalized" TYPE="text" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="input_fingerprint" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="oracle_output" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="purpose" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="status" TYPE="char" LENGTH="32" NOTNULL="true" DEFAULT="approved" SEQUENCE="false"/>
+        <FIELD NAME="duplicate_of" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="uq_contribution_run" TYPE="unique" FIELDS="run_id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="idx_contrib_scope" UNIQUE="false" FIELDS="course_id, quiz_id, question_id, status"/>
+        <INDEX NAME="idx_contrib_owner" UNIQUE="false" FIELDS="user_id, timecreated"/>
+        <INDEX NAME="idx_contrib_duplicate" UNIQUE="false" FIELDS="duplicate_of"/>
+      </INDEXES>
+    </TABLE>
+
+    <TABLE NAME="local_io_example_builder_canonical" COMMENT="Canonical unique fingerprint to first contribution mapping">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="course_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="quiz_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="question_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="input_fingerprint" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="canonical_contribution_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="uq_canonical" UNIQUE="true" FIELDS="course_id, quiz_id, question_id, input_fingerprint"/>
+      </INDEXES>
+    </TABLE>
+  </TABLES>
+</XMLDB>
