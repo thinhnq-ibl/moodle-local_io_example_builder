@@ -31,39 +31,39 @@ final class ai_session_upload {
     /** @var int Maximum number of characters in the conversation. */
     public const MAX_CHARACTERS = 12000;
 
+    /** @var int Four bytes per UTF-8 character, plus an optional byte-order mark. */
+    public const MAX_BYTES = self::MAX_CHARACTERS * 4 + 3;
+
     /**
-     * Read plain text or Markdown from a PHP upload.
+     * Read a UTF-8 conversation from the current user's draft file area.
      *
-     * @param array $upload File metadata from the multipart request.
+     * @param int $draftitemid The submitted draft area ID.
      * @return string UTF-8 conversation text.
      */
-    public static function read(array $upload): string {
-        $error = $upload['error'] ?? UPLOAD_ERR_NO_FILE;
-        if ($error === UPLOAD_ERR_NO_FILE) {
+    public static function read(int $draftitemid): string {
+        global $USER;
+
+        if ($draftitemid <= 0) {
             throw new \moodle_exception('mvp_ai_file_required', 'local_io_example_builder');
         }
-        if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
-            throw new \moodle_exception('mvp_ai_file_too_long', 'local_io_example_builder');
+        $contextid = \context_user::instance($USER->id)->id;
+        $files = get_file_storage()->get_area_files($contextid, 'user', 'draft', $draftitemid, 'id', false);
+        if (!$files) {
+            throw new \moodle_exception('mvp_ai_file_required', 'local_io_example_builder');
         }
 
-        $name = $upload['name'] ?? '';
-        $path = $upload['tmp_name'] ?? '';
+        $file = reset($files);
         if (
-            $error !== UPLOAD_ERR_OK || !is_string($name) || !preg_match('/\.(txt|md)$/iD', $name) ||
-                !is_string($path) || !is_uploaded_file($path)
+            count($files) !== 1 || $file->get_filepath() !== '/' || $file->is_external_file() ||
+                !preg_match('/\.(txt|md)$/iD', $file->get_filename())
         ) {
             throw new \moodle_exception('mvp_ai_file_invalid', 'local_io_example_builder');
         }
-
-        // Each UTF-8 character uses at most four bytes. Allow a leading byte-order mark.
-        $maxbytes = self::MAX_CHARACTERS * 4 + 3;
-        $text = file_get_contents($path, false, null, 0, $maxbytes + 1);
-        if ($text === false) {
-            throw new \moodle_exception('mvp_ai_file_invalid', 'local_io_example_builder');
-        }
-        if (strlen($text) > $maxbytes) {
+        if ($file->get_filesize() > self::MAX_BYTES) {
             throw new \moodle_exception('mvp_ai_file_too_long', 'local_io_example_builder');
         }
+
+        $text = $file->get_content();
         if (preg_match('//u', $text) !== 1 || str_contains($text, "\0")) {
             throw new \moodle_exception('mvp_ai_file_invalid', 'local_io_example_builder');
         }

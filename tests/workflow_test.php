@@ -136,33 +136,56 @@ final class workflow_test extends \advanced_testcase {
     }
 
     /**
-     * Test ai_session_upload rejects missing, invalid extension and oversize uploads.
+     * Test reading and validating a transcript in Moodle's draft file area.
+     *
+     * @param string $filename Name of the draft file.
+     * @param string $content Contents of the draft file.
+     * @param string|null $error Expected Moodle error code, if any.
      */
-    public function test_ai_session_upload_rejects_invalid_uploads(): void {
-        try {
-            ai_session_upload::read(['error' => UPLOAD_ERR_NO_FILE]);
-            self::fail('Expected missing file exception');
-        } catch (\moodle_exception $e) {
-            self::assertSame(get_string('mvp_ai_file_required', 'local_io_example_builder'), $e->getMessage());
-        }
+    #[\PHPUnit\Framework\Attributes\DataProvider('ai_session_files')]
+    public function test_ai_session_upload_reads_draft_file(string $filename, string $content, ?string $error): void {
+        $this->resetAfterTest();
+        $student = $this->getDataGenerator()->create_user();
+        $this->setUser($student);
+        $draftitemid = file_get_unused_draft_itemid();
+        get_file_storage()->create_file_from_string([
+            'contextid' => \context_user::instance($student->id)->id,
+            'component' => 'user',
+            'filearea' => 'draft',
+            'itemid' => $draftitemid,
+            'filepath' => '/',
+            'filename' => $filename,
+        ], $content);
 
-        try {
-            ai_session_upload::read(['error' => UPLOAD_ERR_INI_SIZE]);
-            self::fail('Expected oversize file exception');
-        } catch (\moodle_exception $e) {
-            self::assertSame(get_string('mvp_ai_file_too_long', 'local_io_example_builder'), $e->getMessage());
+        if ($error !== null) {
+            $this->expectException(\moodle_exception::class);
+            $this->expectExceptionMessage(get_string($error, 'local_io_example_builder'));
+            ai_session_upload::read($draftitemid);
+            return;
         }
+        $expected = str_starts_with($content, "\xEF\xBB\xBF") ? substr($content, 3) : $content;
+        self::assertSame($expected, ai_session_upload::read($draftitemid));
 
-        try {
-            ai_session_upload::read([
-                'error' => UPLOAD_ERR_OK,
-                'name' => 'chat.pdf',
-                'tmp_name' => '/tmp/nonexistent',
-            ]);
-            self::fail('Expected invalid file extension exception');
-        } catch (\moodle_exception $e) {
-            self::assertSame(get_string('mvp_ai_file_invalid', 'local_io_example_builder'), $e->getMessage());
-        }
+        $this->setUser($this->getDataGenerator()->create_user());
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('mvp_ai_file_required', 'local_io_example_builder'));
+        ai_session_upload::read($draftitemid);
+    }
+
+    /**
+     * Draft files covering format, encoding and byte limits.
+     *
+     * @return array Test cases.
+     */
+    public static function ai_session_files(): array {
+        return [
+            'plain text' => ['chat.txt', "Prompt\nReply", null],
+            'Markdown with UTF-8 BOM at byte limit' => ['chat.md', "\xEF\xBB\xBF" . str_repeat('🧪', 12000), null],
+            'unsupported extension' => ['chat.pdf', 'Conversation', 'mvp_ai_file_invalid'],
+            'invalid UTF-8' => ['chat.txt', "\xFF", 'mvp_ai_file_invalid'],
+            'NUL byte' => ['chat.txt', "a\0b", 'mvp_ai_file_invalid'],
+            'over the byte limit' => ['chat.txt', str_repeat('a', 48004), 'mvp_ai_file_too_long'],
+        ];
     }
 
     /**

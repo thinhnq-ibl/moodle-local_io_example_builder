@@ -29,6 +29,7 @@ use local_io_example_builder\practice_access;
 use local_io_example_builder\testcase_service;
 
 require_once(__DIR__ . '/../../config.php');
+require_once($CFG->libdir . '/filelib.php');
 
 require_login();
 $courseid = optional_param('course', 0, PARAM_INT);
@@ -280,6 +281,7 @@ if ($selected) {
         $data['readonly'] = !$canrun;
         $data['input_hint'] = get_string('mvp_input_stdin', $plugin);
         $form = [];
+        $draftitemid = 0;
         if ($attemptid) {
             $attempt = $DB->get_record('quiz_attempts', ['id' => $attemptid, 'quiz' => $quizid, 'userid' => $USER->id]);
             if ($attempt && $attempt->state !== 'abandoned') {
@@ -301,6 +303,10 @@ if ($selected) {
                         'empty_input' => (bool) optional_param('empty_input', 0, PARAM_BOOL),
                         'empty_output' => (bool) optional_param('empty_output', 0, PARAM_BOOL),
                     ];
+                    $usesai = in_array($form['ai_tool'], ['gemini', 'chatgpt', 'claude', 'other'], true);
+                    if ($usesai) {
+                        $draftitemid = (int) file_get_submitted_draft_itemid('ai_session_file');
+                    }
                     if (
                         ($form['input_raw'] === '') !== $form['empty_input'] ||
                             ($form['predicted_output'] === '') !== $form['empty_output']
@@ -308,8 +314,7 @@ if ($selected) {
                         throw new moodle_exception('mvp_confirmempty', $plugin);
                     }
 
-                    $aisession = in_array($form['ai_tool'], ['gemini', 'chatgpt', 'claude', 'other'], true) ?
-                        ai_session_upload::read($_FILES['ai_session_file'] ?? []) : '';
+                    $aisession = $usesai ? ai_session_upload::read($draftitemid) : '';
                     $quiz = $quizaccess[$quizid];
                     $runid = $service->create_run(
                         $courseid,
@@ -383,6 +388,24 @@ if ($selected) {
             ];
         }
         $data['form'] = $form;
+        if ($canrun) {
+            require_once($CFG->libdir . '/form/filemanager.php');
+            $conversation = new MoodleQuickForm_filemanager(
+                'ai_session_file',
+                get_string('mvp_ai_session', $plugin),
+                ['id' => 'io-ai-session'],
+                [
+                    'accepted_types' => ['.txt', '.md'],
+                    'maxbytes' => ai_session_upload::MAX_BYTES,
+                    'maxfiles' => 1,
+                    'subdirs' => false,
+                    'return_types' => FILE_INTERNAL,
+                ],
+            );
+            // Reuse the draft on validation errors so the student can keep or replace the file.
+            $conversation->setValue($draftitemid);
+            $data['ai_session_picker'] = $conversation->toHtml();
+        }
         $data['ai_options'] = [];
         foreach (['none', 'gemini', 'chatgpt', 'claude', 'other'] as $tool) {
             $data['ai_options'][] = [

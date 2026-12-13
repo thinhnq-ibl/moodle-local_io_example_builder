@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 — 2026-12-13
+
+- Use Moodle's file picker for AI conversation uploads. A file can be removed or replaced before checking an example, and it remains selected if validation fails.
+
 ## 1.0.0 — 2026-12-12
 
 Initial public beta release targeting Moodle 5.3 LTS (`503`), PHP 8.3–8.4, and CodeRunner `5.10.6+`:

@@ -143,7 +143,7 @@
     </div>
 </section>
 {{/feedback}}
-<form method="post" action="{{base_url}}" enctype="multipart/form-data" id="io-builder-form">
+<form method="post" action="{{base_url}}" id="io-builder-form">
     <input type="hidden" name="sesskey" value="{{sesskey}}">
     <input type="hidden" name="action" value="run">
     <fieldset {{#readonly}}disabled{{/readonly}}>
@@ -179,12 +179,13 @@
             <label class="form-label" for="io-ai-other">{{#str}} mvp_ai_other_name, local_io_example_builder {{/str}}</label>
             <input class="form-control" id="io-ai-other" name="ai_other" value="{{form.ai_other}}" maxlength="120">
         </div>
-        <div class="mb-3" id="io-ai-session-field">
-            <label class="form-label" for="io-ai-session">{{#str}} mvp_ai_session, local_io_example_builder {{/str}}</label>
-            <input type="file" class="form-control" id="io-ai-session" name="ai_session_file"
-                   accept=".txt,.md,text/plain,text/markdown" aria-describedby="io-ai-session-hint">
-            <small class="form-text text-muted" id="io-ai-session-hint">{{#str}} mvp_ai_session_hint, local_io_example_builder {{/str}}</small>
-        </div>
+        <fieldset class="mb-3" id="io-ai-session-field" aria-describedby="io-ai-session-hint">
+            <legend class="form-label fs-6">{{#str}} mvp_ai_session, local_io_example_builder {{/str}}</legend>
+            <div class="form-filemanager" data-fieldtype="filemanager">{{{ai_session_picker}}}</div>
+            <small class="form-text text-muted" id="io-ai-session-hint">
+                {{#str}} mvp_ai_session_hint, local_io_example_builder {{/str}}
+            </small>
+        </fieldset>
         {{#can_run}}<button type="submit" class="btn btn-primary"
                 data-submitting-label="{{#str}} mvp_checking, local_io_example_builder {{/str}}">{{#str}} mvp_check, local_io_example_builder {{/str}}</button>{{/can_run}}
     </fieldset>
@@ -261,14 +262,13 @@
         return;
     }
     const other = document.getElementById('io-ai-other');
-    const session = document.getElementById('io-ai-session');
+    const session = document.getElementById('io-ai-session-field');
     const updateFields = () => {
         const useAI = select.value !== '' && select.value !== 'none';
         other.required = select.value === 'other';
         other.closest('.mb-3').hidden = !other.required;
-        session.required = useAI;
         session.disabled = !useAI;
-        session.closest('.mb-3').hidden = !useAI;
+        session.hidden = !useAI;
     };
     select.addEventListener('change', updateFields);
     updateFields();
