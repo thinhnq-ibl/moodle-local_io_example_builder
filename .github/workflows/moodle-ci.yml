@@ -35,7 +35,9 @@ jobs:
           ini-values: max_input_vars=5000
           coverage: none
       - name: Initialise moodle-plugin-ci
-        run: composer create-project -n --no-dev --no-progress moodlehq/moodle-plugin-ci /tmp/ci ^4
+        run: |
+          composer create-project -n --no-dev --no-progress moodlehq/moodle-plugin-ci /tmp/ci ^4
+          sudo locale-gen en_AU.UTF-8
       - name: Install Moodle and dependencies
         env:
           MOODLE_BRANCH: MOODLE_503_STABLE
@@ -82,7 +84,9 @@ jobs:
           ini-values: max_input_vars=5000
           coverage: none
       - name: Initialise moodle-plugin-ci
-        run: composer create-project -n --no-dev --no-progress moodlehq/moodle-plugin-ci /tmp/ci ^4
+        run: |
+          composer create-project -n --no-dev --no-progress moodlehq/moodle-plugin-ci /tmp/ci ^4
+          sudo locale-gen en_AU.UTF-8
       - name: Install Moodle and dependencies
         env:
           MOODLE_BRANCH: MOODLE_503_STABLE
@@ -116,7 +120,9 @@ jobs:
           ini-values: max_input_vars=5000
           coverage: none
       - name: Initialise moodle-plugin-ci
-        run: composer create-project -n --no-dev --no-progress moodlehq/moodle-plugin-ci /tmp/ci ^4
+        run: |
+          composer create-project -n --no-dev --no-progress moodlehq/moodle-plugin-ci /tmp/ci ^4
+          sudo locale-gen en_AU.UTF-8
       - name: Install Moodle and dependencies
         env:
           MOODLE_BRANCH: MOODLE_503_STABLE
