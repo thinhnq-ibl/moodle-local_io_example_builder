@@ -32,6 +32,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           extensions: mbstring, xml, pgsql, gd, soap, zip, intl, curl
+          ini-values: max_input_vars=5000
           coverage: none
       - name: Initialise moodle-plugin-ci
         run: composer create-project -n --no-dev --no-progress moodlehq/moodle-plugin-ci /tmp/ci ^4
@@ -78,6 +79,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           extensions: mbstring, xml, mysqli, gd, soap, zip, intl, curl
+          ini-values: max_input_vars=5000
           coverage: none
       - name: Initialise moodle-plugin-ci
         run: composer create-project -n --no-dev --no-progress moodlehq/moodle-plugin-ci /tmp/ci ^4
@@ -111,6 +113,7 @@ jobs:
         with:
           php-version: '8.4'
           extensions: mbstring, xml, mysqli, gd, soap, zip, intl, curl
+          ini-values: max_input_vars=5000
           coverage: none
       - name: Initialise moodle-plugin-ci
         run: composer create-project -n --no-dev --no-progress moodlehq/moodle-plugin-ci /tmp/ci ^4
