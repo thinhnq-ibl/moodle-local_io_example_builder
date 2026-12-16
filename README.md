@@ -41,7 +41,7 @@ https://builder-jobe.example.edu {
 }
 ```
 
-- The [Docker Compose demo](https://github.com/thinhnq-ibl/demo-moodle-jobe/tree/mvp) includes Moodle 5.3 LTS, CodeRunner, Caddy TLS, separate Jobe servers and a practice quiz. Its default setup uses I/O Example Builder 1.0.0. To test 1.0.1 in that environment, install the 1.0.1 package for `local_io_example_builder` and keep Quiz Integration at 1.0.0.
+- Use the [reviewer demo release](https://github.com/thinhnq-ibl/demo-moodle-jobe/releases/tag/v1.0.0) for a Docker Compose setup with Moodle 5.3 LTS, CodeRunner, dedicated HTTPS Jobe, I/O Example Builder 1.0.1 and Quiz Integration 1.0.0. The demo seeds a quiz and teacher and student accounts. For an existing test site, download the course backup from the release and follow the [reviewer guide](https://github.com/thinhnq-ibl/demo-moodle-jobe/blob/v1.0.0/REVIEWER.md).
 - Ensure your Moodle host trusts the TLS certificate (public ACME/CA or institutional root CA installed in the system trust store).
 - Keep Moodle's `curlsecurityblockedhosts` active; if an internal reverse proxy address must be authorised by institutional policy, allow only that specific IP/subnet rather than disabling SSRF protections.
 - For multi-node Moodle deployments, configure a shared Moodle lock backend (`$CFG->lock_factory`, e.g. Redis or database) and shared MUC application cache so slot limits and the 3-failure circuit breaker apply across all web nodes.
